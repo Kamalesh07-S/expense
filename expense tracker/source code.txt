@@ -1,0 +1,196 @@
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EXPENSE TRACKER</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <section class="topbar">
+        <form id="taskForm">
+            <div class="bar">
+                <div>EXPENSE TRACKER</div>
+            </div>
+            <div>EMPLOYEE NAME</div>
+            <input type="text" id="EMPLOYEE NAME" placeholder="name" required />
+            <div>AMOUNT $</div>  
+            <input type="number" id="taskDesc" placeholder="eg:2000" required />
+            <div>CATEGORY</div>  
+            <input type="text" id="cat" placeholder="eg:food,shopping.." required/>
+            <div>DATE</div>  
+            <input type="date" id="Date" required />
+            <button type="submit">ADD EXPENSE</button>
+        </form>
+        <div id="expenseList" class="expense-list">
+            
+        </div>
+    </section>
+  <script src="script.js"></script>
+</body>
+</html>
+
+
+
+const form = document.getElementById('taskForm');
+const expenseList = document.getElementById('expenseList');
+
+let expenses = JSON.parse(localStorage.getItem('expenses')) || [];
+
+function saveExpenses() {
+    localStorage.setItem('expenses', JSON.stringify(expenses));
+}
+
+function createExpenseElement(expense, index) {
+    const div = document.createElement('div');
+    div.className = 'expense-item';
+    div.innerHTML = `
+        <span>${expense.name}</span>
+        <span>$${expense.amount}</span>
+        <span>${expense.category}</span>
+        <span>${expense.date}</span>
+        <button onclick="deleteExpense(${index})">Delete</button>
+    `;
+    return div;
+}
+
+function renderExpenses() {
+    expenseList.innerHTML = '';
+    expenses.forEach((expense, index) => {
+        expenseList.appendChild(createExpenseElement(expense, index));
+    });
+}
+
+function deleteExpense(index) {
+    expenses.splice(index, 1);
+    saveExpenses();
+    renderExpenses();
+}
+
+form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const expense = {
+        name: document.getElementById('EMPLOYEE NAME').value,
+        amount: document.getElementById('taskDesc').value,
+        category: document.getElementById('cat').value,
+        date: document.getElementById('Date').value
+    };
+
+    expenses.push(expense);
+    saveExpenses();
+    renderExpenses();
+    form.reset();
+});
+
+renderExpenses();
+
+
+
+
+body {
+    display: flex;
+    justify-content: center;
+    background-color: aliceblue;
+    font-family: Arial;
+    color: #222;
+    padding: 20px;
+}
+
+.bar {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: #4a7cb5;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    color: white;
+    font-weight: bold;
+}
+
+.topbar {
+    width: 100%;
+    padding: 20px;
+}
+
+#taskForm {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    background: #fff;
+    padding: 24px;
+    border-radius: 10px;
+    margin-bottom: 20px;
+}
+
+#taskForm input[type="text"],
+#taskForm input[type="number"],
+#taskForm input[type="date"] {
+    padding: 12px;
+    border: 1px solid #dcdcdc;
+    border-radius: 6px;
+    font-size: 15px;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+#taskForm input:focus {
+    outline: none;
+    border-color: #4a7cb5;
+    box-shadow: 0 0 0 2px rgba(74, 124, 181, 0.2);
+}
+
+#taskForm button {
+    padding: 12px 20px;
+    border: none;
+    border-radius: 6px;
+    background: #4a7cb5;
+    color: #fff;
+    font-weight: bold;
+    cursor: pointer;
+    transition: background-color 0.3s ease;
+}
+
+#taskForm button:hover {
+    background: #3b639c;
+}
+.expense-list {
+    background: #fff;
+    border-radius: 10px;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.08);
+
+}
+
+.expense-item {
+    display: grid;
+    gap: 16px;
+    padding: 16px;
+    border-bottom: 1px solid #eee;
+    align-items: center;
+}
+
+.expense-item:hover {
+    background-color: #f8f9fa;
+}
+
+.expense-item:last-child {
+    border-bottom: none;
+}
+
+.expense-item span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.expense-item button {
+    padding: 8px 16px;
+    background: #2c4d84;
+    color: white;
+    border-radius: 4px;
+}
+
+.expense-item button:hover {
+    background: #c82333;
+}
+
+
+
+
